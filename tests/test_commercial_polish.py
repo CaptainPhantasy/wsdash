@@ -26,6 +26,20 @@ def test_narrow_table_keeps_status_and_signal_inside_columns(monkeypatch):
     assert 'customer-operations-console' in output
     assert max(map(len, output.splitlines())) <= 42
 
+def test_narrow_table_hard_breaks_unbreakable_tokens(monkeypatch):
+    monkeypatch.setenv('COLUMNS', '42')
+    long_token = 'a' * 60
+    doc = {'name': long_token, 'score': 35.0, 'status': 'incomplete', 'kind': 'repo',
+           'signals': [{'normalized': 1, 'weight': 1, 'detail': 'x' * 80, 'name': 'changes'}]}
+    output = table.render({'workspaces': [doc], 'color': False, 'config': {}})
+    lines = output.splitlines()
+    assert max(map(len, lines)) <= 42
+    # Nothing is dropped: the long name and signal are each fully present, just split.
+    name_lines = [line for line in lines if line.strip('a') == '  ']
+    assert ''.join(line.strip() for line in name_lines) == long_token
+    signal_lines = [line for line in lines if line.strip('x') == '  ']
+    assert ''.join(line.strip() for line in signal_lines) == 'x' * 80
+
 def test_narrow_empty_state_keeps_next_steps_in_view(monkeypatch):
     monkeypatch.setenv('COLUMNS', '42')
     output = table.render({'workspaces': [], 'color': False, 'config': {}})
