@@ -74,7 +74,7 @@ def render(model: dict) -> str:
         ])
         lines.extend(_legend(model, thr))
         if width < 116:
-            lines = lines[:2] + [part for line in lines[2:] for part in (textwrap.wrap(line, width) or [""])]
+            lines = lines[:2] + [part for line in lines[2:] for part in (textwrap.wrap(line, width, break_long_words=True) or [""])]
         return "\n".join(lines)
 
     if width < 116:
@@ -82,10 +82,10 @@ def render(model: dict) -> str:
             label = status_label(doc.get("status", ""))
             lines.append(_style(model, f"{label}  {doc['score']:.1f} / 100", bold=doc.get("status") == "incomplete"))
             for text in [doc['name'], _top_signal(doc), f"Kind: {doc.get('kind', '')}"]:
-                lines.extend(textwrap.wrap(text, width, initial_indent="  ", subsequent_indent="  "))
+                lines.extend(textwrap.wrap(text, width, initial_indent="  ", subsequent_indent="  ", break_long_words=True))
             lines.append("")
         for line in _legend({**model, "color": False}, thr):
-            lines.extend(textwrap.wrap(line, width))
+            lines.extend(textwrap.wrap(line, width, break_long_words=True))
         return "\n".join(lines)
 
     lines.append(_c(model, DIM, _FMT.format(
